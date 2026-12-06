@@ -11,7 +11,7 @@ Generate clean, structured `README.md` files from interactive prompts or CLI fla
 - Refuses to overwrite existing files unless `--force` is passed.
 - Zero runtime dependencies (Python 3.11+ standard library only).
 
-![demo](docs/demo.gif) <!-- TODO: add screenshot/GIF -->
+![readme-genie demo](docs/demo.svg)
 
 ## Install
 
