@@ -129,3 +129,25 @@ def test_cli_invalid_template_and_license(tmp_path: Path, capsys):
 
     assert main(["--yes", "--license", "WTFPL", "--output", str(target)]) == 2
     assert "Unsupported license" in capsys.readouterr().err
+
+
+def test_custom_template_file(tmp_path):
+    template = tmp_path / "custom.md"
+    template.write_text("# ${name}\n\n$features\n\nCost: $$5\n", encoding="utf-8")
+    out = tmp_path / "generated.md"
+    assert main(["--yes", "--template-file", str(template), "--output", str(out),
+                 "--name", "Example", "--features", "One, Two"]) == 0
+    assert out.read_text(encoding="utf-8") == "# Example\n\n- One\n- Two\n\nCost: $5\n"
+
+
+def test_custom_template_errors_preserve_output(tmp_path, capsys):
+    template = tmp_path / "custom.md"
+    out = tmp_path / "generated.md"
+    out.write_text("original", encoding="utf-8")
+    args = ["--yes", "--template-file", str(template), "--output", str(out), "--force"]
+    assert main(args) == 2
+    assert "custom.md" in capsys.readouterr().err
+    template.write_text("$unknown", encoding="utf-8")
+    assert main(args) == 2
+    assert "unknown" in capsys.readouterr().err
+    assert out.read_text(encoding="utf-8") == "original"
