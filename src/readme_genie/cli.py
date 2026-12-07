@@ -22,6 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="standard",
         help=f"Template style ({', '.join(TEMPLATES)}). Default: standard.",
     )
+    parser.add_argument("--preview", action="store_true", help="Print generated Markdown without writing an output file.")
     parser.add_argument("--output", "-o", default="README.md", help="Output file path. Default: README.md.")
     parser.add_argument("--force", "-f", action="store_true", help="Overwrite output file if it already exists.")
     parser.add_argument("--name", help="Project name.")
@@ -102,6 +103,10 @@ def main(
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
+
+    if args.preview:
+        print_fn(content)
+        return 0
 
     out_path = Path(args.output)
     if out_path.exists() and not args.force:

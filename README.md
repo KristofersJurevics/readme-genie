@@ -48,6 +48,8 @@ readme-genie --yes \
   --force
 ```
 
+Preview with `readme-genie --yes --name sample-cli --preview`. It prints the rendered Markdown instead of writing `--output`, including when the destination already exists. Built-in/custom templates and interactive prompts work as usual; `--force` does not turn a preview into a write.
+
 Sample output (`examples/sample-readme.md`):
 
 ```markdown
