@@ -14,7 +14,9 @@ def build_parser() -> argparse.ArgumentParser:
         description="Generate a clean README.md interactively or from CLI flags.",
     )
     parser.add_argument("--yes", "-y", action="store_true", help="Skip prompts and use defaults (or flag overrides).")
-    parser.add_argument(
+    styles = parser.add_mutually_exclusive_group()
+    styles.add_argument("--template-file", type=Path, help="Read a custom Markdown template.")
+    styles.add_argument(
         "--template",
         "-t",
         default="standard",
@@ -95,8 +97,9 @@ def main(
             return 1
 
     try:
-        content = render_readme(config, template=args.template)
-    except ValueError as exc:
+        custom = args.template_file.read_text(encoding="utf-8") if args.template_file else None
+        content = render_readme(config, template=args.template, custom_template=custom)
+    except (OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 
@@ -110,7 +113,7 @@ def main(
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(content, encoding="utf-8")
-    print_fn(f"Generated {out_path} using '{args.template}' template.")
+    print_fn(f"Generated {out_path} using '{args.template_file or args.template}' template.")
     return 0
 
 

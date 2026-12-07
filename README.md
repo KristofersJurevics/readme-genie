@@ -25,6 +25,8 @@ pip install -e ".[dev]"
 
 ## Usage
 
+Use `readme-genie --yes --template-file custom.md` to render your own Markdown. Available fields are `$name`, `$description`, `$stack`, `$features` (a Markdown list), `$install`, `$usage`, and `$license`. Write `$$` for a literal dollar sign.
+
 Run interactively:
 
 ```bash
@@ -71,7 +73,6 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and 
 
 1. Add a `--from-pyproject` flag that reads project name, description, and license from `pyproject.toml` as prompt defaults.
 2. Add a `--preview` flag that prints the generated Markdown to stdout without writing a file.
-3. Add a custom Jinja-free template loader (`--template-file path/to/template.md`) using `string.Template`.
 
 ## Roadmap
 

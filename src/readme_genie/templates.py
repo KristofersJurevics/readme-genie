@@ -1,6 +1,7 @@
 """Template rendering and validation for readme-genie."""
 
 from dataclasses import dataclass, field
+from string import Template
 
 VALID_LICENSES = ("MIT", "Apache-2.0", "GPL-3.0", "none")
 
@@ -31,7 +32,7 @@ def _license_section(license_name: str) -> str:
     return f"\n## License\n\nDistributed under the {license_name} License. See `LICENSE` for details.\n"
 
 
-def render_readme(config: ProjectConfig, template: str = "standard") -> str:
+def render_readme(config: ProjectConfig, template: str = "standard", *, custom_template: str | None = None) -> str:
     """Validate inputs and render a README.md string using the chosen template."""
     name = config.name.strip()
     if not name:
@@ -47,6 +48,15 @@ def render_readme(config: ProjectConfig, template: str = "standard") -> str:
     usage = config.usage.strip() or f"{name} --help"
     features_md = _format_features(config.features)
     license_md = _license_section(config.license)
+
+    if custom_template is not None:
+        try:
+            return Template(custom_template).substitute(
+                name=name, description=description, stack=stack, features=features_md,
+                install=install, usage=usage, license=config.license,
+            )
+        except KeyError as exc:
+            raise ValueError(f"Unknown template field: {exc.args[0]}") from exc
 
     if template == "minimal":
         return (
